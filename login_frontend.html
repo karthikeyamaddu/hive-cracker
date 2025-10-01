@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hive Login Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="password"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .copy-btn {
+            background-color: #28a745;
+        }
+        .copy-btn:hover {
+            background-color: #218838;
+        }
+        .response-section {
+            margin-top: 30px;
+        }
+        .response-box {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .token-section {
+            background-color: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .token-display {
+            background-color: white;
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 4px;
+            word-break: break-all;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Hive Login Tool</h1>
+        
+        <div class="form-group">
+            <label for="username">Username:</label>
+            <input type="text" id="username" value="karthikeya_mv">
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" value="Karthikeya@hive">
+        </div>
+        
+        <div class="form-group">
+            <label for="recaptcha">Recaptcha Token:</label>
+            <textarea id="recaptcha" placeholder="Paste the recaptcha token here (required for login)">HFbXoxfgMXOAt3M3kEQ1AVQhJCJgU0RHtHFyJhJSVgHjU0OCJLHENbNycvUSARLDhAPHAUCQlCRE8IXHBOaVEkHnN1PUU_Zk0ucG0xU0s_S3wqeEFxSHs2XSBgZR5CalcfR1ImEn9peAk9KSp6U2o5UzwtMFZFRFoXZzwnEn4-d34GbC4nCQlCCQUzJAU0RCQFTnd2Jl9hHDAyOTJcbTFLNSVxAXk5</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="manualToken">Manual Bearer Token (Optional):</label>
+            <textarea id="manualToken" placeholder="Paste bearer token from real website here (without 'Token ' prefix)"></textarea>
+            <button onclick="useManualToken()" style="margin-top: 5px;">🔄 Use This Token</button>
+        </div>
+        
+        <div class="form-group">
+            <label for="cookies">Cookies (Optional - for Primary Contest):</label>
+            <textarea id="cookies" placeholder="Paste full cookie string from Chrome DevTools if Primary Contest fails">_gcl_au=1.1.390269744.1755023286; _fbp=fb.1.1755023286059.773296420683827337; MXCookie=MXCookie; _gid=GA1.2.767353140.1759217776; _clck=uqaims%5E2%5Efzr%5E0%5E2050; _ga_H9JQPQGKF0=GS2.1.s1759255031$o11$g1$t1759256205$j60$l0$h0; _ga=GA1.2.44312908.1755023286; _ga_0YMFWJFPWN=GS2.2.s1759255036$o11$g1$t1759256205$j60$l0$h0; _clsk=167cv3y%5E1759256206678%5E9%5E1%5Ej.clarity.ms%2Fcollect</textarea>
+        </div>
+        
+        <button onclick="performLogin()" id="loginBtn">🚀 Login to Hive</button>
+        <button onclick="performLogout()" id="logoutBtn">🚪 Logout</button>
+        <button onclick="fetchPrimary()" id="primaryBtn">📚 Primary Contest</button>
+        <button onclick="clearResults()">🗑️ Clear Results</button>
+        
+        <div class="response-section">
+            <h3>📡 Request Details</h3>
+            <div class="response-box" id="requestDetails"></div>
+            
+            <h3>📥 Response</h3>
+            <div id="statusMessage"></div>
+            <div class="response-box" id="responseDetails"></div>
+            
+            <div id="tokenSection" class="token-section" style="display: none;">
+                <h3>🔑 Bearer Token</h3>
+                <div class="token-display" id="tokenDisplay"></div>
+                <button class="copy-btn" onclick="copyToken()">📋 Copy Token</button>
+                <button class="copy-btn" onclick="copyFullAuthHeader()">📋 Copy Full Auth Header</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let extractedToken = '';
+        let currentUsername = '';
+
+        async function performLogin() {
+            const loginBtn = document.getElementById('loginBtn');
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const recaptcha = document.getElementById('recaptcha').value;
+            
+            if (!username || !password || !recaptcha) {
+                showStatus('Please fill in all fields', 'error');
+                return;
+            }
+            
+            loginBtn.disabled = true;
+            loginBtn.textContent = '⏳ Logging in...';
+            
+            const requestData = {
+                username: username,
+                password: password,
+                confirmNewSession: false,
+                recaptcha: recaptcha
+            };
+            
+            // Display request details
+            document.getElementById('requestDetails').textContent = 
+                `URL: https://hive.smartinterviews.in/api/user/login
+Method: POST
+Headers:
+  Content-Type: application/json
+  Accept: application/json
+  Origin: https://hive.smartinterviews.in
+  Referer: https://hive.smartinterviews.in/login
+
+Body:
+${JSON.stringify(requestData, null, 2)}`;
+            
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                const result = await response.json();
+                const responseData = result.data;
+                
+                // Display response
+                document.getElementById('responseDetails').textContent = 
+                    `Status: ${response.status} ${response.statusText}
+Response Headers: ${JSON.stringify(Object.fromEntries(response.headers.entries()), null, 2)}
+
+Response Body:
+${JSON.stringify(responseData, null, 2)}`;
+                
+                if (response.ok && responseData && responseData.status && responseData.data && responseData.data.token) {
+                    extractedToken = responseData.data.token;
+                    currentUsername = responseData.data.username || username;
+                    showStatus('✅ Login successful! Token extracted.', 'success');
+                    showToken(extractedToken);
+                } else {
+                    showStatus(`❌ Login failed: ${responseData?.message || 'Unknown error'}`, 'error');
+                    hideToken();
+                }
+                
+            } catch (error) {
+                document.getElementById('responseDetails').textContent = `Error: ${error.message}`;
+                showStatus(`❌ Network error: ${error.message}`, 'error');
+                hideToken();
+            }
+            
+            loginBtn.disabled = false;
+            loginBtn.textContent = '🚀 Login to Hive';
+        }
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+        
+        function showToken(token) {
+            document.getElementById('tokenDisplay').textContent = token;
+            document.getElementById('tokenSection').style.display = 'block';
+        }
+        
+        function hideToken() {
+            document.getElementById('tokenSection').style.display = 'none';
+        }
+        
+        function copyToken() {
+            if (extractedToken) {
+                navigator.clipboard.writeText(extractedToken).then(() => {
+                    showStatus('✅ Token copied to clipboard!', 'success');
+                });
+            }
+        }
+        
+        function copyFullAuthHeader() {
+            if (extractedToken) {
+                const authHeader = `Token ${extractedToken}`;
+                navigator.clipboard.writeText(authHeader).then(() => {
+                    showStatus('✅ Full authorization header copied to clipboard!', 'success');
+                });
+            }
+        }
+        
+        async function performLogout() {
+            if (!extractedToken) {
+                showStatus('❌ No token available. Please login first.', 'error');
+                return;
+            }
+            
+            const logoutBtn = document.getElementById('logoutBtn');
+            logoutBtn.disabled = true;
+            logoutBtn.textContent = '⏳ Logging out...';
+            
+            const requestData = {
+                token: extractedToken,
+                username: currentUsername || 'karthikeya_mv'
+            };
+            
+            // Display request details
+            document.getElementById('requestDetails').textContent = 
+                `URL: https://hive.smartinterviews.in/api/user/updateLogoutAt
+Method: PUT
+Headers:
+  Authorization: token ${extractedToken}
+  Content-Type: application/json
+  Accept: */*
+  Origin: https://hive.smartinterviews.in
+  Referer: https://hive.smartinterviews.in/
+  role: USER
+  username: ${currentUsername || 'karthikeya_mv'}
+
+Body:
+{}`;
+            
+            try {
+                const response = await fetch('/logout', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                const result = await response.json();
+                const responseData = result.data;
+                
+                // Display response
+                document.getElementById('responseDetails').textContent = 
+                    `Status: ${result.status} 
+Response Headers: ${JSON.stringify(result.headers, null, 2)}
+
+Response Body:
+${JSON.stringify(responseData, null, 2)}`;
+                
+                if (response.ok && responseData.status) {
+                    showStatus('✅ Logout successful!', 'success');
+                    // Clear token after successful logout
+                    extractedToken = '';
+                    currentUsername = '';
+                    hideToken();
+                } else {
+                    showStatus(`❌ Logout failed: ${responseData.message || 'Unknown error'}`, 'error');
+                }
+                
+            } catch (error) {
+                document.getElementById('responseDetails').textContent = `Error: ${error.message}`;
+                showStatus(`❌ Network error: ${error.message}`, 'error');
+            }
+            
+            logoutBtn.disabled = false;
+            logoutBtn.textContent = '🚪 Logout';
+        }
+
+        async function fetchPrimary() {
+            if (!extractedToken) {
+                showStatus('❌ No token available. Please login first.', 'error');
+                return;
+            }
+            
+            const primaryBtn = document.getElementById('primaryBtn');
+            primaryBtn.disabled = true;
+            primaryBtn.textContent = '⏳ Fetching Primary...';
+            
+            const cookies = document.getElementById('cookies').value.trim();
+            const requestData = {
+                token: extractedToken,
+                username: currentUsername || 'karthikeya_mv',
+                cookies: cookies
+            };
+            
+            // Display request details (what we're sending to our Flask backend)
+            document.getElementById('requestDetails').textContent = 
+                `Frontend → Backend Request:
+URL: /primary
+Method: POST
+Data: ${JSON.stringify(requestData, null, 2)}
+
+Backend will make the actual API call to Hive with proper headers and payload.`;
+            
+            try {
+                const response = await fetch('/primary', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                const result = await response.json();
+                const responseData = result.data;
+                
+                // Display response
+                document.getElementById('responseDetails').textContent = 
+                    `Status: ${result.status}
+Response Headers: ${JSON.stringify(result.headers, null, 2)}
+
+Response Body:
+${JSON.stringify(responseData, null, 2)}`;
+                
+                if (response.ok && responseData) {
+                    showStatus('✅ Primary contest data fetched successfully!', 'success');
+                } else {
+                    showStatus(`❌ Failed to fetch primary contest: ${responseData?.message || 'Unknown error'}`, 'error');
+                }
+                
+            } catch (error) {
+                document.getElementById('responseDetails').textContent = `Error: ${error.message}`;
+                showStatus(`❌ Network error: ${error.message}`, 'error');
+            }
+            
+            primaryBtn.disabled = false;
+            primaryBtn.textContent = '📚 Primary Contest';
+        }
+
+        function useManualToken() {
+            const manualTokenInput = document.getElementById('manualToken');
+            const token = manualTokenInput.value.trim();
+            
+            if (!token) {
+                showStatus('❌ Please enter a token first.', 'error');
+                return;
+            }
+            
+            // Set the token as if we logged in
+            extractedToken = token;
+            currentUsername = 'karthikeya_mv'; // Default username
+            
+            // Show the token in the display
+            showToken(extractedToken);
+            showStatus('✅ Manual token set successfully!', 'success');
+            
+            // Clear the input for security
+            manualTokenInput.value = '';
+        }
+
+        function clearResults() {
+            document.getElementById('requestDetails').textContent = '';
+            document.getElementById('responseDetails').textContent = '';
+            document.getElementById('statusMessage').textContent = '';
+            hideToken();
+            extractedToken = '';
+            currentUsername = '';
+        }
+    </script>
+</body>
+</html>

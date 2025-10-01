@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Hive Login Tool</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .form-group {
+            margin: 15px 0;
+        }
+
+        input,
+        textarea,
+        button {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            height: 60px;
+            resize: vertical;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .responses {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            height: 400px;
+        }
+
+        .response-box {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .response-box h3 {
+            margin: 0;
+            padding: 10px;
+            background: #e9ecef;
+            text-align: center;
+            border-radius: 4px 4px 0 0;
+            flex-shrink: 0;
+        }
+
+        .result {
+            background: #f8f9fa;
+            padding: 15px;
+            border: 1px solid #ddd;
+            white-space: pre-wrap;
+            font-family: monospace;
+            flex: 1;
+            overflow-y: auto;
+            border-radius: 0 0 4px 4px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 300px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .login-box h3 {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .logout-box h3 {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .primary-box h3 {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .extract-box h3 {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .fetch-box h3 {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .submit-box h3 { 
+            background: #fff3cd; 
+            color: #856404; 
+        }
+
+        #token {
+            position: fixed;
+            top: 60px;
+            right: 20px;
+            max-width: 300px;
+            z-index: 1000;
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+            font-size: 12px;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔐 Hive Login Tool</h1>
+
+    <div class="form-group">
+        <input type="text" id="username" placeholder="Username" value="karthikeya_mv">
+        <input type="password" id="password" placeholder="Password" value="Karthikeya@hive">
+        <textarea id="recaptcha"
+            placeholder="Recaptcha token">HFbXoxfgMXOAt3M3kEQ1AVQhJCJgU0RHtHFyJhJSVgHjU0OCJLHENbNycvUSARLDhAPHAUCQlCRE8IXHBOaVEkHnN1PUU_Zk0ucG0xU0s_S3wqeEFxSHs2XSBgZR5CalcfR1ImEn9peAk9KSp6U2o5UzwtMFZFRFoXZzwnEn4-d34GbC4nCQlCCQUzJAU0RCQFTnd2Jl9hHDAyOTJcbTFLNSVxAXk5</textarea>
+        <textarea id="manualToken" placeholder="Manual token (optional)"></textarea>
+        <textarea id="cookies"
+            placeholder="Cookies (optional)">_gcl_au=1.1.390269744.1755023286; _fbp=fb.1.1755023286059.773296420683827337; MXCookie=MXCookie; _gid=GA1.2.767353140.1759217776; _clck=uqaims%5E2%5Efzr%5E0%5E2050; _ga_H9JQPQGKF0=GS2.1.s1759255031$o11$g1$t1759256205$j60$l0$h0; _ga=GA1.2.44312908.1755023286; _ga_0YMFWJFPWN=GS2.2.s1759255036$o11$g1$t1759256205$j60$l0$h0; _clsk=167cv3y%5E1759256206678%5E9%5E1%5Ej.clarity.ms%2Fcollect</textarea>
+        <textarea id="codeInput" placeholder="Enter your Python code here" style="height: 120px;">for _ in range(int(input())):
+    n=int(input())
+    a=list(map(int,input().split()))
+    print(sum(a))</textarea>
+        <input type="text" id="problemSlug" placeholder="Problem slug" value="sum-of-array-elements">
+        <input type="text" id="contestSlug" placeholder="Contest name" value="smart-interviews-primary">
+    </div>
+
+    <div class="form-group">
+        <button onclick="login()">🚀 Login</button>
+        <button onclick="logout()">🚪 Logout</button>
+        <button onclick="primary()">📚 Primary Contest</button>
+        <button onclick="extractDetails()">📋 Extract Details</button>
+        <button onclick="fetchFirst5()">🔍 Fetch First 5 Problems</button>
+        <button onclick="submitSolution()">🚀 Submit Solution</button>
+        <button onclick="useToken()">� Use M anual Token</button>
+        <button onclick="copyToken()">📋 Copy Token</button>
+        <button onclick="clear()">🗑️ Clear</button>
+    </div>
+
+    <div id="status"></div>
+    <div id="token" class="result" style="display:none;"></div>
+
+    <div class="responses">
+        <div class="response-box login-box">
+            <h3>🚀 Login Response</h3>
+            <div id="loginResponse" class="result"></div>
+        </div>
+        <div class="response-box logout-box">
+            <h3>🚪 Logout Response</h3>
+            <div id="logoutResponse" class="result"></div>
+        </div>
+        <div class="response-box primary-box">
+            <h3>📚 Primary Contest Response</h3>
+            <div id="primaryResponse" class="result"></div>
+        </div>
+        <div class="response-box extract-box">
+            <h3>📋 Extracted Details</h3>
+            <div id="extractedDetails" class="result"></div>
+        </div>
+        <div class="response-box fetch-box">
+            <h3>🔍 Problem Details</h3>
+            <div id="problemDetails" class="result"></div>
+        </div>
+        <div class="response-box submit-box">
+            <h3>🚀 Submission Result</h3>
+            <div id="submissionResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        let token = '';
+        let username = 'karthikeya_mv';
+
+        function showStatus(msg, type) {
+            document.getElementById('status').innerHTML = `<div class="status ${type}">${msg}</div>`;
+        }
+
+        async function login() {
+            const data = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                confirmNewSession: false,
+                recaptcha: document.getElementById('recaptcha').value
+            };
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                document.getElementById('loginResponse').textContent = JSON.stringify(result, null, 2);
+
+                if (result.data?.status && result.data?.data?.token) {
+                    token = result.data.data.token;
+                    username = result.data.data.username || username;
+                    document.getElementById('token').textContent = `Token: ${token}`;
+                    document.getElementById('token').style.display = 'block';
+                    showStatus('✅ Login successful!', 'success');
+                } else {
+                    showStatus('❌ Login failed', 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function logout() {
+            if (!token) return showStatus('❌ No token available', 'error');
+
+            try {
+                const response = await fetch('/logout', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token, username })
+                });
+
+                const result = await response.json();
+                document.getElementById('logoutResponse').textContent = JSON.stringify(result, null, 2);
+
+                if (result.data?.status) {
+                    token = '';
+                    document.getElementById('token').style.display = 'none';
+                    showStatus('✅ Logout successful!', 'success');
+                } else {
+                    showStatus('❌ Logout failed', 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function primary() {
+            if (!token) return showStatus('❌ No token available', 'error');
+
+            try {
+                const response = await fetch('/primary', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        token,
+                        username,
+                        cookies: document.getElementById('cookies').value,
+                        contestSlug: document.getElementById('contestSlug').value
+                    })
+                });
+
+                const result = await response.json();
+                document.getElementById('primaryResponse').textContent = JSON.stringify(result, null, 2);
+
+                if (result.data?.status) {
+                    showStatus('✅ Primary contest data fetched!', 'success');
+                } else {
+                    showStatus('❌ Primary contest failed', 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function useToken() {
+            const manualToken = document.getElementById('manualToken').value.trim();
+            if (!manualToken) return showStatus('❌ Enter a token first', 'error');
+
+            token = manualToken;
+            document.getElementById('token').textContent = `Token: ${token}`;
+            document.getElementById('token').style.display = 'block';
+            document.getElementById('manualToken').value = '';
+            showStatus('✅ Manual token set!', 'success');
+        }
+
+        function copyToken() {
+            if (!token) return showStatus('❌ No token to copy', 'error');
+            navigator.clipboard.writeText(`Token ${token}`);
+            showStatus('✅ Token copied!', 'success');
+        }
+
+        function extractDetails() {
+            const primaryResponseText = document.getElementById('primaryResponse').textContent;
+
+            if (!primaryResponseText) {
+                showStatus('❌ No primary contest data to extract from', 'error');
+                return;
+            }
+
+            try {
+                const responseData = JSON.parse(primaryResponseText);
+                const problems = responseData.data?.data?.contestData?.problems || [];
+
+                if (problems.length === 0) {
+                    document.getElementById('extractedDetails').textContent = 'No problems found in the response';
+                    return;
+                }
+
+                let extractedText = `Found ${problems.length} problems:\n\n`;
+
+                problems.forEach((problem, index) => {
+                    extractedText += `${index + 1}. ID: ${problem._id || 'N/A'}\n`;
+                    extractedText += `   Title: ${problem.title || 'N/A'}\n`;
+                    extractedText += `   Slug: ${problem.slug || 'N/A'}\n`;
+                    extractedText += `   Score: ${problem.score || 'N/A'}/${problem.maxScore || 'N/A'}\n`;
+                    extractedText += `   Order: ${problem.order || 'N/A'}\n`;
+                    extractedText += `   Solved: ${problem.solved ? 'Yes' : 'No'}\n`;
+                    extractedText += `   Verdict: ${problem.verdict || 'N/A'}\n`;
+                    extractedText += `   Success Rate: ${problem.successRate || 'N/A'}%\n\n`;
+                });
+
+                document.getElementById('extractedDetails').textContent = extractedText;
+                showStatus('✅ Details extracted successfully!', 'success');
+
+            } catch (error) {
+                document.getElementById('extractedDetails').textContent = `Error parsing response: ${error.message}`;
+                showStatus('❌ Failed to extract details', 'error');
+            }
+        }
+
+        async function fetchFirst5() {
+            if (!token) {
+                showStatus('❌ No token available. Please login first.', 'error');
+                return;
+            }
+
+            const primaryResponseText = document.getElementById('primaryResponse').textContent;
+            if (!primaryResponseText) {
+                showStatus('❌ No primary contest data. Click Primary Contest first.', 'error');
+                return;
+            }
+
+            try {
+                const responseData = JSON.parse(primaryResponseText);
+                const problems = responseData.data?.data?.contestData?.problems || [];
+
+                if (problems.length === 0) {
+                    showStatus('❌ No problems found to fetch', 'error');
+                    return;
+                }
+
+                const first5Slugs = problems.slice(0, 5).map(p => p.slug);
+
+                const response = await fetch('/fetch-problems', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        token: token,
+                        username: username,
+                        cookies: document.getElementById('cookies').value,
+                        slugs: first5Slugs,
+                        contestSlug: document.getElementById('contestSlug').value
+                    })
+                });
+
+                const result = await response.json();
+                document.getElementById('problemDetails').textContent = JSON.stringify(result, null, 2);
+
+                if (response.ok) {
+                    showStatus(`✅ Fetched details for ${first5Slugs.length} problems!`, 'success');
+                } else {
+                    showStatus('❌ Failed to fetch problem details', 'error');
+                }
+
+            } catch (error) {
+                document.getElementById('problemDetails').textContent = `Error: ${error.message}`;
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function submitSolution() {
+            if (!token) {
+                showStatus('❌ No token available. Please login first.', 'error');
+                return;
+            }
+            
+            const code = document.getElementById('codeInput').value.trim();
+            const problemSlug = document.getElementById('problemSlug').value.trim();
+            
+            if (!code) {
+                showStatus('❌ Please enter code to submit', 'error');
+                return;
+            }
+            
+            if (!problemSlug) {
+                showStatus('❌ Please enter problem slug', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/submit', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        token: token,
+                        username: username,
+                        cookies: document.getElementById('cookies').value,
+                        code: code,
+                        problemSlug: problemSlug,
+                        contestSlug: document.getElementById('contestSlug').value
+                    })
+                });
+                
+                const result = await response.json();
+                document.getElementById('submissionResult').textContent = JSON.stringify(result, null, 2);
+                
+                if (response.ok) {
+                    showStatus('✅ Solution submitted and result fetched!', 'success');
+                } else {
+                    showStatus('❌ Submission failed', 'error');
+                }
+                
+            } catch (error) {
+                document.getElementById('submissionResult').textContent = `Error: ${error.message}`;
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function clear() {
+            document.getElementById('loginResponse').textContent = '';
+            document.getElementById('logoutResponse').textContent = '';
+            document.getElementById('primaryResponse').textContent = '';
+            document.getElementById('extractedDetails').textContent = '';
+            document.getElementById('problemDetails').textContent = '';
+            document.getElementById('submissionResult').textContent = '';
+            document.getElementById('status').innerHTML = '';
+            document.getElementById('token').style.display = 'none';
+            token = '';
+        }
+    </script>
+</body>
+
+</html>
