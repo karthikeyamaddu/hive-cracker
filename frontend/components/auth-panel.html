@@ -1,0 +1,54 @@
+<div class="form-section">
+  <h2>🔐 Authentication</h2>
+  
+  <form id="auth-form" class="grid">
+    <div class="input-group">
+      <div class="form-group">
+        <label for="username" class="form-label">Username</label>
+        <input type="text" id="username" name="username" class="form-input" 
+               placeholder="Enter username" value="karthikeya_mv" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" id="password" name="password" class="form-input" 
+               placeholder="Enter password" value="Karthikeya@hive" required>
+      </div>
+    </div>
+    
+    <div class="form-group">
+      <label for="recaptcha" class="form-label">Recaptcha Token</label>
+      <textarea id="recaptcha" name="recaptcha" class="form-textarea" 
+                placeholder="Enter recaptcha token" required>HFbXoxfgMXOAt3M3kEQ1AVQhJCJgU0RHtHFyJhJSVgHjU0OCJLHENbNycvUSARLDhAPHAUCQlCRE8IXHBOaVEkHnN1PUU_Zk0ucG0xU0s_S3wqeEFxSHs2XSBgZR5CalcfR1ImEn9peAk9KSp6U2o5UzwtMFZFRFoXZzwnEn4-d34GbC4nCQlCCQUzJAU0RCQFTnd2Jl9hHDAyOTJcbTFLNSVxAXk5</textarea>
+    </div>
+    
+    <div class="form-group">
+      <label for="manual-token" class="form-label">Manual Token (Optional)</label>
+      <textarea id="manual-token" name="manual-token" class="form-textarea" 
+                placeholder="Paste token here if you have one"></textarea>
+    </div>
+    
+    <div class="form-group">
+      <label for="cookies" class="form-label">Cookies (Optional)</label>
+      <textarea id="cookies" name="cookies" class="form-textarea" 
+                placeholder="Browser cookies for additional authentication">_gcl_au=1.1.390269744.1755023286; _fbp=fb.1.1755023286059.773296420683827337; MXCookie=MXCookie; _gid=GA1.2.767353140.1759217776; _clck=uqaims%5E2%5Efzr%5E0%5E2050; _ga_H9JQPQGKF0=GS2.1.s1759255031$o11$g1$t1759256205$j60$l0$h0; _ga=GA1.2.44312908.1755023286; _ga_0YMFWJFPWN=GS2.2.s1759255036$o11$g1$t1759256205$j60$l0$h0; _clsk=167cv3y%5E1759256206678%5E9%5E1%5Ej.clarity.ms%2Fcollect</textarea>
+    </div>
+  </form>
+  
+  <div class="btn-group">
+    <button type="button" id="login-btn" class="btn btn-primary">
+      🚀 Login
+    </button>
+    <button type="button" id="logout-btn" class="btn btn-danger">
+      🚪 Logout
+    </button>
+    <button type="button" id="use-token-btn" class="btn btn-outline">
+      🔑 Use Manual Token
+    </button>
+    <button type="button" id="copy-token-btn" class="btn btn-outline">
+      📋 Copy Token
+    </button>
+  </div>
+</div>
+
+<div id="token-display" class="token-display" style="display: none;"></div>

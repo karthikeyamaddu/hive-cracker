@@ -1,13 +1,25 @@
-from flask import Flask, render_template_string, request, jsonify
+from flask import Flask, render_template_string, request, jsonify, send_from_directory
 import requests
+import os
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder='frontend/assets', static_url_path='/assets')
 
 @app.route('/')
 def index():
-    with open('login_simple.html', 'r', encoding='utf-8') as f:
-        html_content = f.read()
-    return html_content
+    # Serve the new modular frontend
+    try:
+        with open('frontend/index.html', 'r', encoding='utf-8') as f:
+            html_content = f.read()
+        return html_content
+    except FileNotFoundError:
+        # Fallback to old frontend if new one doesn't exist yet
+        with open('login_simple.html', 'r', encoding='utf-8') as f:
+            html_content = f.read()
+        return html_content
+
+@app.route('/frontend/<path:filename>')
+def serve_frontend(filename):
+    return send_from_directory('frontend', filename)
 
 @app.route('/login', methods=['POST'])
 def login():
